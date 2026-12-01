@@ -28,7 +28,7 @@ public static class McpServerRunner
             builder.Services.AddSingleton(new Engine(new Vault(), new Workspace()));
             builder.Services.AddMcpServer(o =>
             {
-                o.ServerInfo = new Implementation { Name = ServerName, Title = "Teaveloper 개인정보 가명처리기", Version = "1.0.0" };
+                o.ServerInfo = new Implementation { Name = ServerName, Title = "Teaveloper 개인정보 가명처리기", Version = typeof(McpServerRunner).Assembly.GetName().Version!.ToString(3) };
                 o.ServerInstructions = """
                     교사 PC 의 학교 문서를 가명 상태로만 다루는 도구입니다.
                     - [학생482], [학번3학년01반-917], [전화305] 같은 표시는 실제 값을 가린 가명입니다. 글자 하나도 바꾸지 말고 대괄호째 그대로 쓰세요.
