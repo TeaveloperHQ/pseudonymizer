@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>TeaveloperPseudonymizer</AssemblyName>
+    <Version>1.0.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <!-- 교사가 exe 하나만 받아 실행. 관문이 늘 떠 있으므로 압축은 끈다(메모리·시작 시간 절약). -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.0" />
+    <AvaloniaResource Include="..\..\assets\icon-256.png" Link="Assets/icon-256.png" />
+    <AvaloniaResource Include="..\..\assets\app.ico" Link="Assets/app.ico" />
+    <ProjectReference Include="..\Pseudonymizer.Core\Pseudonymizer.Core.csproj" />
+    <ProjectReference Include="..\Pseudonymizer.Gateway\Pseudonymizer.Gateway.csproj" />
+    <ProjectReference Include="..\Pseudonymizer.Mcp\Pseudonymizer.Mcp.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+# teaveloper 포털 빌드 선언. 포털은 dotnet publish 결과 중 exe 하나만 배포한다.
+stack: dotnet
+entry: src/Pseudonymizer.App/Pseudonymizer.App.csproj
+versionSource: tag
+gui: true
+notes: 학생·교사·학부모·교직원의 이름·학번·주소·전화번호를 AI로 나가기 전에 가명으로 바꾸는 도구입니다.
