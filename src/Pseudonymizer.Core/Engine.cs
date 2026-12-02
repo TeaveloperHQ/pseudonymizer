@@ -172,7 +172,7 @@ public sealed class Engine(Vault vault, Workspace workspace)
     }
 
     // XML 속성의 숫자(좌표·ID)는 전화·학번과 구별되지 않아 이름·이메일·주민번호만 본다.
-    private static bool Applies(Block b, Hit h) => !b.IsAttribute || Detector.IsPerson(h.Category) || h.Category is "이름" or "주소";
+    private static bool Applies(Block b, Hit h) => !b.IsAttribute || Detector.IsPerson(h.Category) || h.Category is "이름" or "주소" or "기타";
 
     private static int Apply(Document doc, Detector d, VaultState state)
     {

@@ -10,7 +10,7 @@ internal sealed class Trie
     public void Add(Known k, string owner, bool strict, bool given = false)
     {
         var n = _root;
-        foreach (var c in k.Value.Where(c => !Gap(c)))
+        foreach (var c in k.Value.Where(c => !Gap(c)).Select(Fold))
         {
             n.Next ??= new();
             if (!n.Next.TryGetValue(c, out var x)) n.Next[c] = x = new Node();
@@ -18,9 +18,11 @@ internal sealed class Trie
         }
         if (n == _root || n.Known != null) return;
         n.Known = k; n.Owner = owner; n.Strict = strict; n.Given = given;
-        _first[k.Value.First(c => !Gap(c))] = true;
+        _first[Fold(k.Value.First(c => !Gap(c)))] = true;
     }
 
+    // 영문은 대소문자를 가리지 않는다(메일 주소·영문 이름).
+    private static char Fold(char c) => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
     private static bool Gap(char c) => c is ' ' or '\t' or ' ' or '　';
     private static bool Hangul(char c) => c is >= '가' and <= '힣';
 
@@ -28,7 +30,7 @@ internal sealed class Trie
     {
         for (var i = 0; i < s.Length; i++)
         {
-            if (!_first[s[i]]) continue;
+            if (!_first[Fold(s[i])]) continue;
             var n = _root;
             Node? best = null;
             var bestEnd = 0;
@@ -37,7 +39,7 @@ internal sealed class Trie
             for (var j = i; j < s.Length; j++)
             {
                 if (n != _root && Gap(s[j]) && gaps < 3) { gaps++; spaced = true; continue; }
-                if (n.Next == null || !n.Next.TryGetValue(s[j], out var x)) break;
+                if (n.Next == null || !n.Next.TryGetValue(Fold(s[j]), out var x)) break;
                 n = x; gaps = 0;
                 if (n.Known != null && !(n.Given && spaced) && Fits(s, i, j + 1, n)) { best = n; bestEnd = j + 1; }
             }

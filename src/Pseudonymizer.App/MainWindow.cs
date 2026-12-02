@@ -189,8 +189,8 @@ public class MainWindow : Window
     private Control Roster()
     {
         var entries = _engine.Vault.Read().Known;
-        var box = new TextBox { AcceptsReturn = true, Height = 110, Watermark = "한 줄에 한 명씩" };
-        var role = new ComboBox { ItemsSource = Detector.Roles, SelectedIndex = 0, Width = 120 };
+        var box = new TextBox { AcceptsReturn = true, Height = 110, Watermark = "한 줄에 하나씩" };
+        var role = new ComboBox { ItemsSource = Detector.Kinds, SelectedIndex = 0, Width = 120 };
         var list = new TextBox { IsReadOnly = true, AcceptsReturn = true, Height = 170, IsVisible = false, Text = string.Join("\n", entries.Select(e => $"{e.Category}\t{e.Value}")) };
         return Page(
             Card(H($"등록된 항목 {entries.Count}개"),
@@ -203,17 +203,22 @@ public class MainWindow : Window
             Card(H("직접 넣기"), Row(new TextBlock { Text = "구분", VerticalAlignment = VerticalAlignment.Center }, role), box,
                 Row(Btn("등록", "outline", () =>
                 {
-                    var names = (box.Text ?? "").Split('\n', ',').Select(s => Detector.Normalize(s).Trim()).Where(s => s.Length >= 2).ToList();
-                    _engine.Vault.Update(s => { foreach (var n in names) s.Add(Detector.Roles[Math.Max(0, role.SelectedIndex)], n); });
-                    Reload(); Say($"{names.Count}명을 등록했습니다.");
+                    var kind = Detector.Kinds[Math.Max(0, role.SelectedIndex)];
+                    var names = Lines(box.Text, kind != "기타");
+                    _engine.Vault.Update(s => { foreach (var n in names) s.Add(kind, n); });
+                    Reload(); Say($"{names.Count}개를 등록했습니다.");
                 }), Btn("빼기", "outline", async () =>
                 {
-                    var names = (box.Text ?? "").Split('\n', ',').Select(s => Detector.Normalize(s).Trim()).Where(s => s.Length >= 2).ToList();
-                    if (names.Count == 0 || !await Confirm($"{string.Join(", ", names.Take(10))}\n명단에서 빼면 앞으로 가리지 않습니다. 이름이 아닌 말이 잘못 들어갔을 때만 쓰세요.", "빼기")) return;
+                    var names = Lines(box.Text, Detector.Kinds[Math.Max(0, role.SelectedIndex)] != "기타");
+                    if (names.Count == 0 || !await Confirm($"{string.Join(", ", names.Take(10))}\n명단에서 빼면 앞으로 가리지 않습니다. 잘못 들어간 말일 때만 쓰세요.", "빼기")) return;
                     var n = _engine.Vault.Update(s => names.Count(s.Remove));
                     Reload(); Say(n > 0 ? $"{n}개를 뺐습니다." : "명단에 없는 말입니다.", n == 0);
                 }))));
     }
+
+    // 사람은 쉼표로도 나눈다. '기타'는 주소처럼 쉼표가 든 말도 있어 줄로만 나눈다.
+    private static List<string> Lines(string? text, bool comma) =>
+        (text ?? "").Split(comma ? new[] { '\n', ',' } : new[] { '\n' }).Select(s => Detector.Normalize(s).Trim()).Where(s => s.Length >= 2).Distinct().ToList();
 
     // ── 빠른 가명 ──
 

@@ -17,6 +17,8 @@ public sealed class Detector
 {
     public static readonly string[] Roles = { "학생", "교사", "교직원", "학부모", "외부인" };
     public static bool IsPerson(string category) => Array.IndexOf(Roles, category) >= 0;
+    /// <summary>교사가 직접 넣을 때 고르는 구분. '기타'는 사람 이름 규칙(성 뺀 이름 등) 없이 적은 그대로 가린다.</summary>
+    public static readonly string[] Kinds = [.. Roles, "기타"];
 
     private const string Particles = "은|는|이|가|을|를|의|와|과|도|만|에|께|에게|께서|한테|랑|이랑|으로|로|야|아|이는|이가|이를|이의|이와|이도|이에게|이랑|군|양|님|씨|쌤|학생|선생|교사|어머|아버|학부모|보호자|부장|담임|주무관|실장";
     private const string Surnames = "김이박최정강조윤장임한오서신권황안송류전홍고문양손배백허유남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반라왕금옥육인맹제모탁국어은편용";
@@ -143,6 +145,7 @@ public sealed class Detector
         return sb.Append(text, pos, text.Length - pos).ToString();
     }
 
+    public static bool IsPhone(string s) => Phone.Match(s) is { Success: true } m && m.Length == s.Length;
     public static string Normalize(string s) => s.Normalize(NormalizationForm.FormC);
 
     // ── 명단에 없는 이름 찾기 ──

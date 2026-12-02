@@ -66,6 +66,30 @@ public class GatewayTests : IDisposable
     [InlineData("이름,국어,수학\n합계,90,80\n평균,45,40")]
     public void Nothing_is_guessed(string t) { ToolResult(t); Assert.Equal(5, _vault.Read().Known.Count); Assert.Empty(_vault.Read().Entries); }
 
+    // 이름·학번이 아니어도 교사가 '기타'로 넣은 말은 적은 그대로 가리고 되돌린다.
+    [Fact]
+    public void Other_is_masked_and_restored()
+    {
+        _vault.Update(s => { s.Add("기타", "꼬마대장"); s.Add("기타", "행복초등학교"); s.Add("기타", "101동, 202호"); s.Add("기타", "Jay"); });
+        const string text = "꼬마대장이 행복초등학교 101동, 202호에 산다. Jay는 왔고 Jayden 은 아니다. 행복 초등학교";
+        var o = Send(text);
+        foreach (var p in new[] { "꼬마대장", "행복초등학교", "101동, 202호", "Jay는", "행복 초등학교" }) Assert.DoesNotContain(p, o);
+        Assert.Contains("Jayden", o);
+        Assert.Matches(@"\[기타\d+\]이 ", o);
+        var back = new Restorer(_vault.Read()).Text(JsonNode.Parse(o)!["messages"]![0]!["content"]!.ToString());
+        Assert.Equal(text.Replace("행복 초등학교", "행복초등학교"), back);
+    }
+
+    [Fact]
+    public void Other_email_ignores_case_and_phone_joins_phones()
+    {
+        _vault.Update(s => { s.Add("기타", "Minsu.Kim@school.kr"); s.Add("기타", "010-9876-5432"); });
+        Assert.DoesNotContain("@", ToolResult("MINSU.KIM@SCHOOL.KR, minsu.kim@school.kr"));
+        Assert.Contains("xminsu.kim@school.kr", ToolResult("xminsu.kim@school.kr"));
+        var o = ToolResult("010-9876-5432 / 010-9876-5432");
+        Assert.Matches(@"\[전화(\d+)\] / \[전화\1\]", o);
+    }
+
     [Fact] public void Nfd_is_masked() => Clean(ToolResult("김민수".Normalize(NormalizationForm.FormD)).Normalize(NormalizationForm.FormC));
 
     [Fact]

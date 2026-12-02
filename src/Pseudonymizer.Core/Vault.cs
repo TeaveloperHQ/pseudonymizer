@@ -100,7 +100,13 @@ public sealed class VaultState
     }
 
     /// <summary>교사가 직접 넣을 때. 뺐던 말도 다시 넣는다.</summary>
-    public void Add(string category, string value) { Ignored.Remove(value.Trim()); Register(category, value); }
+    public void Add(string category, string value)
+    {
+        Ignored.Remove(value.Trim());
+        // '기타'로 넣은 전화번호는 자동으로 찾은 전화번호와 같은 가명을 써야 같은 번호임이 남는다.
+        if (category == "기타" && Detector.IsPhone(value.Trim())) category = "전화";
+        Register(category, value);
+    }
 
     public string Manual()
     {
@@ -120,7 +126,7 @@ public sealed class VaultState
 public sealed class Vault
 {
     public const string DirVariable = "TEAVELOPER_PSEUDONYMIZER_DATA";
-    public static readonly Regex TokenRe = new(@"\[(?:학생|교사|교직원|학부모|외부인|이름|학번|전화|주소|표기)(?:\d학년\d{1,2}반-)?\d+(?:-이름|-번호2?)?\]", RegexOptions.Compiled);
+    public static readonly Regex TokenRe = new(@"\[(?:학생|교사|교직원|학부모|외부인|기타|이름|학번|전화|주소|표기)(?:\d학년\d{1,2}반-)?\d+(?:-이름|-번호2?)?\]", RegexOptions.Compiled);
 
     public string Dir { get; }
     private string FilePath => Path.Combine(Dir, "mapping.vault");
