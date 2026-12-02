@@ -209,3 +209,28 @@ public class DocumentTests : IDisposable
         Assert.Single(d.Detect("이유 학생이")); Assert.Empty(d.Detect("아이유의 노래"));
     }
 }
+
+public class SelfInstallTests : IDisposable
+{
+    readonly string _dir = Directory.CreateTempSubdirectory("inst").FullName;
+    public void Dispose() => Directory.Delete(_dir, true);
+    string F(string name, string text) { var p = Path.Combine(_dir, name); Directory.CreateDirectory(Path.GetDirectoryName(p)!); File.WriteAllText(p, text); return p; }
+
+    [Fact]
+    public void Downloaded_exe_installs_then_hands_off()
+    {
+        var target = SelfInstall.DefaultTarget(Path.Combine(_dir, "local"));
+        var v1 = F("Downloads/TeaveloperPseudonymizer.exe", "v1");
+        Assert.Equal(SelfInstall.Step.ReplaceAndLaunch, SelfInstall.Plan(v1, target, true));
+        SelfInstall.Copy(v1, target);
+        Assert.Equal("v1", File.ReadAllText(target));
+        Assert.False(File.Exists(target + ".new"));
+        Assert.Equal(SelfInstall.Step.Launch, SelfInstall.Plan(v1, target, true));          // 같은 판 → 사본을 켠다
+        Assert.Equal(SelfInstall.Step.RunHere, SelfInstall.Plan(target, target, true));     // 사본 자신(로그인 자동 실행)
+        var v2 = F("Downloads/TeaveloperPseudonymizer (1).exe", "v2");
+        Assert.Equal(SelfInstall.Step.ReplaceAndLaunch, SelfInstall.Plan(v2, target, true)); // 새 판 → 바꿔 끼운다
+        Assert.Equal(SelfInstall.Step.RunHere, SelfInstall.Plan(v2, target, false));        // 꺼 두었으면 그 자리에서
+        Assert.Equal(SelfInstall.Step.RunHere, SelfInstall.Plan(F("dotnet", "x"), target, true));
+        Assert.Equal(SelfInstall.Step.RunHere, SelfInstall.Plan(null, target, true));
+    }
+}

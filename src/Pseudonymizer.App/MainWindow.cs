@@ -145,8 +145,17 @@ public class MainWindow : Window
         (_seen.Parent as Panel)?.Children.Remove(_seen);
         var path = GatewayInstaller.SettingsPath();
         var on = GatewayInstaller.IsInstalled(path);
-        var auto = new CheckBox { Content = "Windows 로그인할 때 자동으로 켜기", IsChecked = Autostart.Enabled, IsEnabled = OperatingSystem.IsWindows() };
-        auto.IsCheckedChanged += (_, _) => { Autostart.Set(auto.IsChecked == true); Say("저장했습니다."); };
+        var auto = new CheckBox { Content = "항상 켜 두기 — 로그인하면 작업 표시줄 트레이에서 저절로 켜집니다", IsChecked = Autostart.Enabled, IsEnabled = OperatingSystem.IsWindows() };
+        auto.IsCheckedChanged += (_, _) =>
+        {
+            try
+            {
+                Autostart.Set(auto.IsChecked == true);
+                if (auto.IsChecked == true) Say("항상 켜 둡니다. 이 컴퓨터에 복사해 두고 로그인할 때마다 트레이에서 켭니다. 시작 메뉴의 'Teaveloper 가명처리기'를 작업 표시줄에 고정할 수 있습니다.");
+                else Say("껐습니다. 다음 로그인부터는 직접 켜야 하며, 꺼져 있는 동안 Claude Code 는 AI에 연결되지 않습니다.", true);
+            }
+            catch (Exception ex) { Say($"바꾸지 못했습니다: {ex.Message}", true); }
+        };
         var clients = new StackPanel { Spacing = 8 };
         foreach (var c in AiClientRegistrar.Discover())
         {
@@ -286,7 +295,7 @@ public class MainWindow : Window
 
     private Control Info() => Page(
         Card(H("가리지 못하는 것"),
-            P("· 명단에 없는 이름\n· 보통말과 같은 이름을 성 없이 쓴 것(지원, 하늘)\n· 별명, 이름 없이 사람을 알아볼 수 있는 사연(건강·가정사 등)\n· 이 관문을 거치지 않는 AI에 직접 붙여넣거나 첨부한 내용\n· AI가 실행한 인터넷 통신 프로그램이 직접 보내는 파일\n그림·스캔은 글자를 가릴 수 없어 AI에게 보내지 않습니다.")),
+            P("· 명단에 없는 이름\n· 보통말과 같은 이름을 성 없이 쓴 것(지원, 하늘)\n· 명단에 '기타'로 넣지 않은 별명·메일 주소\n· 이름 없이 사람을 알아볼 수 있는 사연(건강·가정사 등)\n· 이 관문을 거치지 않는 AI에 직접 붙여넣거나 첨부한 내용\n· AI가 실행한 인터넷 통신 프로그램이 직접 보내는 파일\n그림·스캔은 글자를 가릴 수 없어 AI에게 보내지 않습니다.")),
         Card(H("가명처리는 익명처리가 아닙니다"),
             P("대응표가 있으면 되돌릴 수 있으므로 법에서는 여전히 개인정보로 봅니다. 학교의 개인정보 처리 방침을 함께 지켜 주세요.")),
         Card(H("보관 위치"), P($"작업 폴더: {_engine.Workspace.Root}\n대응표(암호화): {_engine.Vault.Dir}"), P("MIT License © 2026 TeaveloperHQ")));
